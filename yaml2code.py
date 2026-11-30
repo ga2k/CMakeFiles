@@ -106,6 +106,7 @@ _CPP_IDENTIFIER_RE = re.compile(r'^[A-Za-z_]\w*$')
 #   visual_style -- props: map in the layout YAML. Cosmetic window-style flags
 #                   re-applied at load time via SetWindowStyleFlag().
 #   sizer_style  -- sizer: map. wxSizer::Add() item flags (wxALL, wxGROW, ...).
+#                   A group's border sides come from sizer: placement: instead.
 #
 # _COSMETIC_STYLE_TOKENS mirrors Interface.cpp's cosmeticStyleFlag() map;
 # _SIZER_FLAG_TOKENS mirrors Interface.cpp's parseSizerFlags() flagMap. A token in
@@ -2366,6 +2367,7 @@ class CppGenerator:
                 "growable_rows",
                 "hgap",
                 "kind",
+                "placement",
                 "position",
                 "proportion",
                 "row_heights",
