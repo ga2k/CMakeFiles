@@ -122,6 +122,16 @@ function(wxWidgets_preDownload pkgname url tag srcDir)
             "${pkgname}/src/osx/carbon|${_wx_local_src}/src/osx/carbon/"
     )
     replaceFile(${pkgname} "${patches}")
+
+    # Source fixes, applied on every configure so an already-downloaded copy gets them too. Each has a .check
+    # copy of the original: once applied it reports "already made"; if a new wx pin changed the original, it
+    # refuses (and the fix must be re-made against the new file, or dropped if upstream fixed it).
+    #   src/html/m_tables.cpp  bordered table cells measured at Layout(-1): every column collapsed to its padding.
+    unset(patches)
+    list(APPEND patches
+            "wxWidgets/src/html/m_tables.cpp|${_wx_local_src}/src/html"
+    )
+    replaceFiles(wxWidgets "${patches}")
 #
     set(FETCHCONTENT_SOURCE_DIR_WXWIDGETS "${_wx_local_src}" CACHE PATH "Pre-cloned wxWidgets source" FORCE)
     include(${CMAKE_CURRENT_FUNCTION_LIST_DIR}/helpers.cmake)
