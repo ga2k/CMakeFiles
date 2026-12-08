@@ -53,6 +53,11 @@ function(soci_postMakeAvailable sourceDir buildDir outDir buildType)
         if (NOT _imported)
             set_target_properties(${_real_target} PROPERTIES EXPORT_NAME ${_real_target})
             addTargetProperties(${_real_target} soci ON)
+            # The built-in SQLite (Multiple Ciphers) amalgamation is compiled into soci_sqlite3: give it the session
+            # extension, which Core's datafile sync records and replays changes with.
+            if (_real_target MATCHES "^soci_sqlite3")
+                target_compile_definitions(${_real_target} PRIVATE SQLITE_ENABLE_SESSION SQLITE_ENABLE_PREUPDATE_HOOK)
+            endif ()
         endif ()
 
         list(APPEND librariesList ${_real_target})
@@ -66,7 +71,8 @@ function(soci_postMakeAvailable sourceDir buildDir outDir buildType)
     unset(_imported)
 
     if (ADD_TO_DEFINES)
-        list(APPEND definesList USING_DATABASE USING_soci)
+        # The session API declarations in sqlite3.h are behind these, for everything that includes it.
+        list(APPEND definesList USING_DATABASE USING_soci SQLITE_ENABLE_SESSION SQLITE_ENABLE_PREUPDATE_HOOK)
     endif ()
 
 
