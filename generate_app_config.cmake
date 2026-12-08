@@ -91,6 +91,15 @@ else()
     set(APP_LIC_KEY_YAML "")
 endif()
 
+# Licensed data files the app downloads from the licence server (LicenseManager::refreshData), as a YAML flow list.
+set(APP_LIC_DATA_YAML "")
+foreach (_lic_data IN LISTS APP_LIC_DATA)
+    if (APP_LIC_DATA_YAML)
+        string(APPEND APP_LIC_DATA_YAML ", ")
+    endif ()
+    string(APPEND APP_LIC_DATA_YAML "\"${_lic_data}\"")
+endforeach ()
+
 # Generate the app.yaml body first (without checksum)
 message(STATUS "APP_YAML_TEMPLATE_PATH = ${APP_YAML_TEMPLATE_PATH}")
 message(STATUS "is file = $<BOOL:$<IS_FILE:${APP_YAML_TEMPLATE_PATH}>>")

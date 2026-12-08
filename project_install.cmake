@@ -520,6 +520,14 @@ function(project_install _Folder)
     # 4. Extra resources (clean separation)
     # ============================================================
 
+    # Licensed data (APP_LIC_DATA) is downloaded by each licensed installation (LicenseManager::refreshData), never
+    # shipped: a master copy kept in resources/lists (or a stray one in global_resources/lists) must not reach a
+    # package, which would carry it to every country.
+    set(_lic_data_excludes)
+    foreach (_lic_data IN LISTS APP_LIC_DATA)
+        list(APPEND _lic_data_excludes PATTERN "${_lic_data}" EXCLUDE)
+    endforeach ()
+
     if (APP_LOCAL_RESOURCES)
         if (APPLE AND APP_TYPE MATCHES "Executable")
             # Copy resources into the build-tree bundle at build time so the
@@ -527,10 +535,16 @@ function(project_install _Folder)
             # install(TARGETS ... BUNDLE DESTINATION .).
             # add_custom_command(TARGET) requires the same directory as the
             # target, so use add_custom_target + add_dependencies instead.
+            set(_lic_data_removes)
+            foreach (_lic_data IN LISTS APP_LIC_DATA)
+                list(APPEND _lic_data_removes
+                        COMMAND ${CMAKE_COMMAND} -E rm -f "$<TARGET_BUNDLE_CONTENT_DIR:${APP_NAME}>/Resources/lists/${_lic_data}")
+            endforeach ()
             add_custom_target(${APP_NAME}_copy_resources ALL
                     COMMAND ${CMAKE_COMMAND} -E copy_directory
                     "${_local_resources_src}"
                     "$<TARGET_BUNDLE_CONTENT_DIR:${APP_NAME}>/Resources"
+                    ${_lic_data_removes}
                     COMMENT "Copying resources into ${APP_NAME}.app"
                     VERBATIM
             )
@@ -538,7 +552,8 @@ function(project_install _Folder)
         else ()
             install(DIRECTORY "${_local_resources_src}/"
                     DESTINATION "${CMAKE_INSTALL_DATADIR}/${APP_VENDOR}/Resources/${APP_NAME}"
-                    COMPONENT ${APP_NAME})
+                    COMPONENT ${APP_NAME}
+                    ${_lic_data_excludes})
         endif ()
     endif ()
 
@@ -550,6 +565,7 @@ function(project_install _Folder)
                 COMPONENT ${APP_NAME}
                 PATTERN ".git" EXCLUDE
                 PATTERN ".gitignore" EXCLUDE
+                ${_lic_data_excludes}
         )
     endif ()
 

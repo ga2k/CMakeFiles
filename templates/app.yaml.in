@@ -41,6 +41,7 @@ license:
   name:   "@APP_LIC_NAME_OBF@"
   env:    "@APP_LIC_ENV_OBF@"
   cli:    "@APP_LIC_CLI_OBF@"
+  data:   [ @APP_LIC_DATA_YAML@ ]
   key: |
 @APP_LIC_KEY_YAML@
 
