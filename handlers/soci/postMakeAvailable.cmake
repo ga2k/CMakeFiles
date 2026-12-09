@@ -57,6 +57,11 @@ function(soci_postMakeAvailable sourceDir buildDir outDir buildType)
             # extension, which Core's datafile sync records and replays changes with.
             if (_real_target MATCHES "^soci_sqlite3")
                 target_compile_definitions(${_real_target} PRIVATE SQLITE_ENABLE_SESSION SQLITE_ENABLE_PREUPDATE_HOOK)
+                # A Windows DLL exports only what is marked dllexport (SOCI marks just its own API), unlike an ELF .so,
+                # so without this Core cannot link the sqlite3_* / sqlite3session_* / sqlite3mc API it calls directly.
+                if (WIN32 AND NOT SOCI_STATIC)
+                    target_compile_definitions(${_real_target} PRIVATE "SQLITE_API=__declspec(dllexport)")
+                endif ()
             endif ()
         endif ()
 
