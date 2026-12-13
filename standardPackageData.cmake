@@ -104,14 +104,13 @@ function(createStandardPackageData dryRun)
             GIT_REPOSITORY "https://github.com/OpenSSL/OpenSSL.git" GIT_TAG "openssl-3.5.3"
             ARGS REQUIRED EXCLUDE_FROM_ALL COMPONENTS SSL Crypto DRY_RUN ${dryRun})
 
-    # wxWidgets is PINNED to an explicit commit, not a moving branch, so a fresh fetch
-    # always reproduces the exact tree we build against today (wxWidgets 3.3.4-dev, the tip
-    # of master on 2026-08-30). To move it: change the SHA here AND the matching per-submodule
-    # SHAs in handlers/wxWidgets/preDownload.cmake, then wipe ${ARCHIVE_DIR}/wxWidgets to force
-    # a re-download. GIT_TAG accepts any ref the GitHub archive endpoint understands (a full
-    # commit SHA, or e.g. "v3.3.3.1" for a stable release).
+    # wxWidgets is PINNED to a release tag, not a moving branch, so a fresh fetch always reproduces the exact
+    # tree we build against (wxWidgets 3.4.0 LTS). To move it: change the tag here AND the matching per-submodule
+    # SHAs in handlers/wxWidgets/preDownload.cmake, then remove ${ARCHIVE_DIR}/wxWidgets to force a re-download
+    # (an already downloaded copy is reused whatever its version). GIT_TAG accepts any ref the GitHub archive
+    # endpoint understands (a tag or a full commit SHA).
     addPackageData(OPTIONAL FEATURE "GUI" PKGNAME "wxWidgets" METHOD "FETCH_CONTENTS"
-            GIT_REPOSITORY "https://github.com/wxWidgets/wxWidgets.git" GIT_TAG "v3.3.4"
+            GIT_REPOSITORY "https://github.com/wxWidgets/wxWidgets.git" GIT_TAG "v3.4.0"
             COMPONENTS wxmono
             ARG REQUIRED DRY_RUN ${dryRun} FLAGS ADD_TO_LIBRARY
             SRCDIR ${ARCHIVE_DIR}/wxWidgets/source

@@ -10,7 +10,7 @@ function(wxWidgets_preDownload pkgname url tag srcDir)
 
         # Download as a tarball — avoids the git ≥2.47 lazy objects/pack/ bug
         # that causes index-pack to fail on any fresh clone on this system.
-        # ${tag} is the pinned ref from standardPackageData.cmake's GIT_TAG (a commit SHA
+        # ${tag} is the pinned ref from standardPackageData.cmake's GIT_TAG (a release tag
         # today); GitHub's archive endpoint resolves a SHA, tag, or branch name here.
         message(STATUS "Downloading wxWidgets @ ${tag} to ${_wx_local_src} (one-time)...")
         file(MAKE_DIRECTORY "${ARCHIVE_DIR}/wxWidgets")
@@ -60,12 +60,12 @@ function(wxWidgets_preDownload pkgname url tag srcDir)
     # Skipped: src/stc/scintilla, src/stc/lexilla (wxUSE_STC OFF), 3rdparty/catch (tests only).
     # Each entry is  path|repo|sentinel|sha  — sha PINS the repo's wx branch to a fixed commit
     # so a fresh fetch is reproducible. These were captured together with the main wxWidgets
-    # pin (standardPackageData.cmake) on 2026-08-30 from the tip of each repo's wx branch;
+    # pin (standardPackageData.cmake): they are the submodule commits of v3.4.0;
     # bump them as a set whenever the main pin moves.
     set(_wx_submodules
         "src/zlib|zlib|CMakeLists.txt|62eba04c6ff5a91aff6ce9ffd50ff7a52994412c"
         "src/png|libpng|CMakeLists.txt|08e02464a8af6eaee70d2c74d4cdc733b79c8835"
-        "src/expat|libexpat|expat/lib/expat.h|8cd47186fd078e301268d9201fe87f48d330fe2b"
+        "src/expat|libexpat|expat/lib/expat.h|3080f035fba8f7862134c244462739657517f697"
         "src/tiff|libtiff|CMakeLists.txt|a99682c8a614b53073abde44a171dc9fdf8d423e"
         "src/jpeg|libjpeg-turbo|jconfig.h|88cf215c8eee225148e007a66ee1dea5916fc949"
         "3rdparty/pcre|pcre|CMakeLists.txt|f6cffb7301f1ec9522837c3d5a79f560e7928e48"
