@@ -17,6 +17,12 @@ function(project_install _Folder)
     set(APP_YAML_PATH "${OUTPUT_DIR}/${CMAKE_INSTALL_BINDIR}/${APP_NAME}.yaml")
     add_subdirectory(${_Folder})
 
+    # The target that is the macOS .app: the application itself, unless it is a library started by a launcher.
+    set(_hs_bundle_target ${APP_NAME})
+    if (APPLE AND TARGET ${APP_NAME}_launcher)
+        set(_hs_bundle_target ${APP_NAME}_launcher)
+    endif ()
+
     set(APP_YAML_TEMPLATE_PATH "${cmake_root}/templates/app.yaml.in")
     include(${cmake_root}/generate_app_config.cmake)
     install(FILES
@@ -538,17 +544,17 @@ function(project_install _Folder)
             set(_lic_data_removes)
             foreach (_lic_data IN LISTS APP_LIC_DATA)
                 list(APPEND _lic_data_removes
-                        COMMAND ${CMAKE_COMMAND} -E rm -f "$<TARGET_BUNDLE_CONTENT_DIR:${APP_NAME}>/Resources/lists/${_lic_data}")
+                        COMMAND ${CMAKE_COMMAND} -E rm -f "$<TARGET_BUNDLE_CONTENT_DIR:${_hs_bundle_target}>/Resources/lists/${_lic_data}")
             endforeach ()
             add_custom_target(${APP_NAME}_copy_resources ALL
                     COMMAND ${CMAKE_COMMAND} -E copy_directory
                     "${_local_resources_src}"
-                    "$<TARGET_BUNDLE_CONTENT_DIR:${APP_NAME}>/Resources"
+                    "$<TARGET_BUNDLE_CONTENT_DIR:${_hs_bundle_target}>/Resources"
                     ${_lic_data_removes}
                     COMMENT "Copying resources into ${APP_NAME}.app"
                     VERBATIM
             )
-            add_dependencies(${APP_NAME}_copy_resources ${APP_NAME})
+            add_dependencies(${APP_NAME}_copy_resources ${_hs_bundle_target})
         else ()
             install(DIRECTORY "${_local_resources_src}/"
                     DESTINATION "${CMAKE_INSTALL_DATADIR}/${APP_VENDOR}/Resources/${APP_NAME}"
