@@ -702,7 +702,13 @@ function(project_install _Folder)
             )
         " COMPONENT ${APP_NAME}Runtime)
 
-        # After fixup_bundle():
+        # After fixup_bundle(): our libraries are named by @rpath again (see macos_rpath_names.cmake), then everything is
+        # signed. An update overlay can then replace Core without the installed Gfx loading a second copy.
+        install(CODE "
+      execute_process(COMMAND \"${CMAKE_COMMAND}\" \"-DBUNDLE=\${CMAKE_INSTALL_PREFIX}/${APP_NAME}.app\"
+          -P \"${cmake_root}/macos_rpath_names.cmake\")
+  " COMPONENT Unspecified)
+
         install(CODE "
       file(GLOB_RECURSE _dylibs
           \"\${CMAKE_INSTALL_PREFIX}/${APP_NAME}.app/Contents/Frameworks/*.dylib\")
