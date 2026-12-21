@@ -131,7 +131,9 @@ function(project_install _Folder)
         # Prefix-relative path embedded in app.yaml — resolved at runtime from the
         # inferred install prefix (exe dir parent, or bundle parent on macOS).
         if (APPLE)
-            set(GLOBAL_RESOURCES_DIR "Library/Application Support/${APP_VENDOR}/Resources/${APP_VENDOR}")
+            # Inside the bundle (not ~/Library, which a drag-installed app never gets): the app is then self-contained
+            # and an update overlay can carry changed global resources like any other.
+            set(GLOBAL_RESOURCES_DIR "${APP_NAME}.app/Contents/Resources/Global")
         else ()
             # Linux / Windows: CMAKE_INSTALL_DATADIR is already prefix-relative (e.g. "share")
             set(GLOBAL_RESOURCES_DIR "${CMAKE_INSTALL_DATADIR}/${APP_VENDOR}/Resources/${APP_VENDOR}")
