@@ -566,6 +566,27 @@ function(project_install _Folder)
     endif ()
 
     if (APP_GLOBAL_RESOURCES)
+        # macOS (a disk image, and the default volume) and Windows have case-insensitive file systems: two resource files
+        # whose names differ only in case (the icon sets have org.gnome.Tweaks-... and org.gnome.tweaks-...) cannot both
+        # be installed, and the second silently vanishes from an image or archive, breaking the bundle's signature seal.
+        # Keep the first of each such group (in sorted order) and leave the rest out.
+        set(_case_excludes)
+        if (APPLE OR WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "Windows")
+            file(GLOB_RECURSE _gr_files LIST_DIRECTORIES false RELATIVE "${_global_resources_src}"
+                    "${_global_resources_src}/*")
+            list(FILTER _gr_files EXCLUDE REGEX "^\\.git/")
+            list(SORT _gr_files)
+            foreach (_f IN LISTS _gr_files)
+                string(TOLOWER "${_f}" _lc)
+                if (DEFINED "_cs_${_lc}")
+                    string(REGEX REPLACE "([][.^$*+?()|\\\\-])" "\\\\\\1" _re "${_global_resources_src}/${_f}")
+                    list(APPEND _case_excludes REGEX "^${_re}$" EXCLUDE)
+                    message(STATUS "Global resources: leaving out ${_f} (same name as another file, apart from case)")
+                else ()
+                    set("_cs_${_lc}" 1)
+                endif ()
+            endforeach ()
+        endif ()
         # A named component, or the files fall into "Unspecified" and component-based packages (CPack
         # RPM/STGZ with a component list) leave them out. The repo's own .git metadata is not a resource.
         install(DIRECTORY "${_global_resources_src}/"
@@ -573,6 +594,7 @@ function(project_install _Folder)
                 COMPONENT ${APP_NAME}
                 PATTERN ".git" EXCLUDE
                 PATTERN ".gitignore" EXCLUDE
+                ${_case_excludes}
                 ${_lic_data_excludes}
         )
     endif ()
