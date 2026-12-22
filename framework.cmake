@@ -109,10 +109,22 @@ add_compile_options($<$<CXX_COMPILER_ID:Clang>:-Wno-deprecated-declarations>)
 add_compile_options($<$<CXX_COMPILER_ID:Clang>:-Wno-unused-lambda-capture>)
 add_compile_options($<$<CXX_COMPILER_ID:Clang>:-Wno-deprecated-enum-enum-conversion>)
 add_compile_options($<$<CXX_COMPILER_ID:Clang>:-Wno-ignored-attributes>)
+# Every target must agree on _FILE_OFFSET_BITS: glibc's <stdio.h> typedefs fpos_t to __fpos64_t with it and __fpos_t
+# without, and two modules that disagree (Gfx defined it, Core did not) cannot be imported together under GCC
+# ("conflicting imported declaration 'typedef __fpos_t fpos_t'"). On 64-bit Linux it changes nothing else.
+if (LINUX)
+    # In CMAKE_CXX_FLAGS (not add_compile_definitions): CMake builds the `std` module from the flags alone, and its
+    # BMI must see the same define as the units that import it.
+    string(APPEND CMAKE_CXX_FLAGS " -D_FILE_OFFSET_BITS=64")
+endif ()
+
 # GCC 16 (default -fabi-version=0) fails module units that include <iterator>-heavy headers with
 # "mangling of __gnu_cxx::operator<=> ... changed"; a pinned, earlier ABI version avoids it.
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fabi-version=20>)
+    # GCC 16 fails to load pendings of big module BMIs lazily ("recursive lazy load", "failed to read compiled module
+    # cluster ... Bad file data") when wx and std are both imported; loading eagerly avoids it.
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fno-module-lazy>)
 endif ()
 add_compile_options(-Werror=return-type)
 #
