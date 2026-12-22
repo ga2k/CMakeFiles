@@ -87,7 +87,7 @@ if (LINUX OR WIN32)
 endif ()
 
 # Extra compile flags for clang module handling
-if ("${compiler_version}" MATCHES "clang")
+if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     list(APPEND extra_CompileOptions
             -fno-implicit-modules
             -fno-implicit-module-maps
@@ -98,7 +98,7 @@ endif ()
 # limit the shared PCH exists to stay under). One line per TU goes to ${CMAKE_BINARY_DIR}/sloc.log, see sloc-stats.sh:
 #   cmake -DHS_SLOC_STATS=ON ... ; sort -rn build/.../sloc.log | head
 option(HS_SLOC_STATS "Log Clang source-location address-space use per translation unit" OFF)
-if (HS_SLOC_STATS AND "${compiler_version}" MATCHES "clang")
+if (HS_SLOC_STATS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     set(CMAKE_CXX_COMPILER_LAUNCHER "${CMAKE_CURRENT_LIST_DIR}/sloc-stats.sh" "${CMAKE_BINARY_DIR}/sloc.log")
     add_compile_options("SHELL:$<$<COMPILE_LANGUAGE:CXX>:-Xclang -print-stats>")
 endif ()
@@ -109,6 +109,11 @@ add_compile_options($<$<CXX_COMPILER_ID:Clang>:-Wno-deprecated-declarations>)
 add_compile_options($<$<CXX_COMPILER_ID:Clang>:-Wno-unused-lambda-capture>)
 add_compile_options($<$<CXX_COMPILER_ID:Clang>:-Wno-deprecated-enum-enum-conversion>)
 add_compile_options($<$<CXX_COMPILER_ID:Clang>:-Wno-ignored-attributes>)
+# GCC 16 (default -fabi-version=0) fails module units that include <iterator>-heavy headers with
+# "mangling of __gnu_cxx::operator<=> ... changed"; a pinned, earlier ABI version avoids it.
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fabi-version=20>)
+endif ()
 add_compile_options(-Werror=return-type)
 #
 #include(${cmake_root}/platform.cmake)

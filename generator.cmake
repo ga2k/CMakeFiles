@@ -102,7 +102,7 @@ function(generateClasses OUT_DIR SRCDIR TRRGET EXPORT_VAR)
     # them up in the per-build-statement FLAGS (CMake 3.18+ scoped properties).
     set(_gen_pch_flags "")
     set(_gen_tgt_src_dir "")
-    if ((WIN32 OR LINUX OR APPLE) AND APP_VENDOR)
+    if ((WIN32 OR LINUX OR APPLE) AND APP_VENDOR AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         set(_gen_pch_bin "${CMAKE_INSTALL_PREFIX}/lib/cmake/pch/${APP_VENDOR}/wx_pch.gch")
         if (EXISTS "${_gen_pch_bin}")
             set(_gen_pch_flags "-include-pch ${_gen_pch_bin}")

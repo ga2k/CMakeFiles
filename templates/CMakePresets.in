@@ -208,6 +208,34 @@
         "Linux",
         "Release"
       ]
+    },
+    {
+      "name": "Linux Debug GCC",
+      "description": "Linux Debug build with GCC instead of Clang (no shared wx PCH). Switching compiler needs a clean build/out/stage tree.",
+      "cacheVariables": {
+        "stemPath": "$env{hostPath}$env{buildPath}$env{linkPath}",
+        "CMAKE_C_COMPILER": "/usr/bin/gcc",
+        "CMAKE_CXX_COMPILER": "/usr/bin/g++"
+      },
+      "binaryDir": "build$env{hostPath}$env{buildPath}$env{linkPath}",
+      "inherits": [
+        "Linux",
+        "Debug"
+      ]
+    },
+    {
+      "name": "Linux Release GCC",
+      "description": "Linux Release build with GCC instead of Clang (no shared wx PCH). Switching compiler needs a clean build/out/stage tree.",
+      "cacheVariables": {
+        "stemPath": "$env{hostPath}$env{buildPath}$env{linkPath}",
+        "CMAKE_C_COMPILER": "/usr/bin/gcc",
+        "CMAKE_CXX_COMPILER": "/usr/bin/g++"
+      },
+      "binaryDir": "build$env{hostPath}$env{buildPath}$env{linkPath}",
+      "inherits": [
+        "Linux",
+        "Release"
+      ]
     }
   ],
   "buildPresets": [
@@ -234,6 +262,14 @@
     {
       "name": "Linux Release",
       "configurePreset": "Linux Release"
+    },
+    {
+      "name": "Linux Debug GCC",
+      "configurePreset": "Linux Debug GCC"
+    },
+    {
+      "name": "Linux Release GCC",
+      "configurePreset": "Linux Release GCC"
     }
   ]
 }

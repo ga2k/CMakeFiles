@@ -310,7 +310,9 @@ function(addLibrary)
     #   sees duplicate declarations for all STL/wx types → ODR errors.
     # ────────────────────────────────────────────────────────────────────────────
 
-    if ( (WIN32 OR LINUX OR APPLE) AND GUI IN_LIST arg_USES AND GUI IN_LIST APP_FEATURES)
+    # Clang only: -include-pch / .gch is Clang syntax, and the SLoc limit it works around is Clang's.
+    # GCC and MSVC compile without the shared PCH.
+    if ( (WIN32 OR LINUX OR APPLE) AND CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND GUI IN_LIST arg_USES AND GUI IN_LIST APP_FEATURES)
         # CRITICAL: all targets — builders (Gfx) AND consumers (the app) — must use the
         # PCH at the SAME FILE PATH.  Clang embeds the PCH path in every BMI (.pcm).
         # If consumers provide a PCH at a different path (even a binary-identical copy),
