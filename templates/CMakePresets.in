@@ -210,6 +210,65 @@
       ]
     },
     {
+      "name": "Darwin GCC",
+      "hidden": true,
+      "description": "Darwin GCC build (GCC 16 instead of Clang). Switching compiler needs a clean build/out/stage tree.",
+      "condition": {
+        "type": "allOf",
+        "conditions": [
+          {
+            "type": "equals",
+            "lhs": "${hostSystemName}",
+            "rhs": "Darwin"
+          },
+          {
+            "type": "equals",
+            "lhs": "$env{CPU}",
+            "rhs": "arm64"
+          }
+        ]
+      },
+      "generator": "Ninja",
+      "environment": {
+        "hostType": "Darwin",
+        "archType": "arm64",
+        "CMAKE_NINJA_FLAGS": "-k 0"
+      },
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_C_COMPILER": "/opt/homebrew/Cellar/gcc/16.2.0/bin/gcc",
+        "CMAKE_CXX_COMPILER": "/opt/homebrew/Cellar/gcc/16.2.0/bin/g++",
+        "CMAKE_OSX_SYSROOT": "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "26.0",
+        "BUILD_WX_FROM_SOURCE": "ON",
+        "CMAKE_CXX_STDLIB_MODULES_JSON": "/opt/homebrew/lib/gcc/current/libstdc++.modules.json"
+      }
+    },
+    {
+      "name": "Darwin Debug GCC",
+      "description": "Darwin Debug build with GCC instead of Clang (no shared wx PCH). Switching compiler needs a clean build/out/stage tree.",
+      "cacheVariables": {
+        "stemPath": "$env{hostPath}$env{buildPath}$env{linkPath}"
+      },
+      "binaryDir": "build$env{hostPath}$env{buildPath}$env{linkPath}",
+      "inherits": [
+        "Darwin GCC",
+        "Debug"
+      ]
+    },
+    {
+      "name": "Darwin Release GCC",
+      "description": "Darwin Release build with GCC instead of Clang (no shared wx PCH). Switching compiler needs a clean build/out/stage tree.",
+      "cacheVariables": {
+        "stemPath": "$env{hostPath}$env{buildPath}$env{linkPath}"
+      },
+      "binaryDir": "build$env{hostPath}$env{buildPath}$env{linkPath}",
+      "inherits": [
+        "Darwin GCC",
+        "Release"
+      ]
+    },
+    {
       "name": "Linux Debug GCC",
       "description": "Linux Debug build with GCC instead of Clang (no shared wx PCH). Switching compiler needs a clean build/out/stage tree.",
       "cacheVariables": {
@@ -262,6 +321,14 @@
     {
       "name": "Linux Release",
       "configurePreset": "Linux Release"
+    },
+    {
+      "name": "Darwin Debug GCC",
+      "configurePreset": "Darwin Debug GCC"
+    },
+    {
+      "name": "Darwin Release GCC",
+      "configurePreset": "Darwin Release GCC"
     },
     {
       "name": "Linux Debug GCC",
