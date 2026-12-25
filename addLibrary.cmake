@@ -350,6 +350,10 @@ function(addLibrary)
                 if(CMAKE_CXX_COMPILER_TARGET)
                     set(_hs_pch_target_flag "--target=${CMAKE_CXX_COMPILER_TARGET}")
                 endif()
+                # ...and its sysroot, or the PCH is built from the host's headers for that target.
+                if(CMAKE_SYSROOT)
+                    list(APPEND _hs_pch_target_flag "--sysroot=${CMAKE_SYSROOT}")
+                endif()
                 # Toolchain-provided sysroot/system-include flags (e.g. -nostdinc + -isystem)
                 separate_arguments(_hs_pch_cxx_flags UNIX_COMMAND "${CMAKE_CXX_FLAGS}")
                 # The PCH must be built with the same optimization level as its

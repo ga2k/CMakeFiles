@@ -73,8 +73,12 @@ set(extra_LinkOptions)
 # HS_STACKTRACE_AVAILABLE gates the <stacktrace> usage in Core/include/Core/Core.h;
 # without it PRINT_STACKTRACE()/VERIFY_MSG()/ASSERT_MSG() fall back to a stub.
 if (LINUX OR WIN32)
+    set(_hs_cross_flags)
+    if (CMAKE_CROSSCOMPILING AND CMAKE_CXX_COMPILER_TARGET)
+        set(_hs_cross_flags "--target=${CMAKE_CXX_COMPILER_TARGET}" "--sysroot=${CMAKE_SYSROOT}")
+    endif ()
     execute_process(
-            COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libstdc++exp.a
+            COMMAND ${CMAKE_CXX_COMPILER} ${_hs_cross_flags} -print-file-name=libstdc++exp.a
             OUTPUT_VARIABLE STDCXXEXP_LIB
             OUTPUT_STRIP_TRAILING_WHITESPACE
     )

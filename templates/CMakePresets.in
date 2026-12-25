@@ -140,6 +140,53 @@
       }
     },
     {
+      "name": "WinX",
+      "hidden": true,
+      "description": "Windows x64, cross-compiled on Linux (see toolchains/winx-ucrt64.cmake)",
+      "condition": {
+        "type": "allOf",
+        "conditions": [
+          { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+          { "type": "equals", "lhs": "$env{CPU}", "rhs": "x86_64" }
+        ]
+      },
+      "generator": "Ninja",
+      "environment": {
+        "hostType": "Windows",
+        "hostPath": "/winx",
+        "archType": "x64",
+        "CMAKE_NINJA_FLAGS": "-k 0"
+      },
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/CMakeFiles/toolchains/winx-ucrt64.cmake",
+        "HS_CROSS_WINDOWS": "ON",
+        "BUILD_WX_FROM_SOURCE": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "WinX Debug",
+      "cacheVariables": {
+        "stemPath": "$env{hostPath}$env{buildPath}$env{linkPath}"
+      },
+      "binaryDir": "build$env{hostPath}$env{buildPath}$env{linkPath}",
+      "inherits": [
+        "WinX",
+        "Debug"
+      ]
+    },
+    {
+      "name": "WinX Release",
+      "cacheVariables": {
+        "stemPath": "$env{hostPath}$env{buildPath}$env{linkPath}"
+      },
+      "binaryDir": "build$env{hostPath}$env{buildPath}$env{linkPath}",
+      "inherits": [
+        "WinX",
+        "Release"
+      ]
+    },
+    {
       "name": "Windows Debug",
       "cacheVariables": {
         "stemPath": "$env{hostPath}$env{buildPath}$env{linkPath}",
@@ -211,6 +258,14 @@
     }
   ],
   "buildPresets": [
+    {
+      "name": "WinX Debug",
+      "configurePreset": "WinX Debug"
+    },
+    {
+      "name": "WinX Release",
+      "configurePreset": "WinX Release"
+    },
     {
       "name": "Windows Debug",
       "configurePreset": "Windows Debug"

@@ -284,7 +284,12 @@ macro(check_environment PROJECT_ROOT)
                 set(_PATH "${HOME_DIR}/dev/stage${stemPath}")
             endif ()
 
-            if (WIN32)
+            if (WIN32 AND CMAKE_CROSSCOMPILING)
+                # The layout project_setup() uses when cross-compiling; there is no APPDATA here.
+                set(SYSTEM_PATH "/AppData/Roaming/${APP_VENDOR}")
+                set(_SYSPATH "${SYSTEM_PATH}")
+
+            elseif (WIN32)
                 if (DEFINED ENV{APPDATA})
                     set(SYSTEM_PATH "$ENV{APPDATA}/${APP_VENDOR}")
                 else ()

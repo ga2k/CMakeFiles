@@ -431,7 +431,16 @@ function(project_install _Folder)
         # the process dies during DLL init, before main.
         # Resolve the real closure at install time and copy whatever is missing.
         get_filename_component(_hs_toolchain_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        set(_hs_cross_setup "")
+        if (CMAKE_CROSSCOMPILING)
+            # The runtime DLLs are the sysroot's, and are read with a PE-capable objdump.
+            set(_hs_toolchain_bin "${CMAKE_SYSROOT}/bin")
+            set(_hs_cross_setup "set(CMAKE_GET_RUNTIME_DEPENDENCIES_PLATFORM windows+pe)
+            set(CMAKE_GET_RUNTIME_DEPENDENCIES_TOOL objdump)
+            set(CMAKE_GET_RUNTIME_DEPENDENCIES_COMMAND \"${CMAKE_OBJDUMP}\")")
+        endif ()
         install(CODE "
+            ${_hs_cross_setup}
             if (POLICY CMP0207)
                 cmake_policy(SET CMP0207 NEW)
             endif ()
