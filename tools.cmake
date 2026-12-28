@@ -1254,12 +1254,15 @@ macro(generateExportHeader)
     generate_export_header(${_target} EXPORT_FILE_NAME "${_generated_export_header}")
     set(CMAKE_CXX_SCAN_FOR_MODULES ${_saved_scan_for_modules})
 
+    # Included as "<target>/<target>_export.h": the folder above DESTDIR is the include (and install) root.
+    get_filename_component(_export_base_dir "${A_GEH_DESTDIR}" DIRECTORY)
     target_sources(${_target}
             PUBLIC
             FILE_SET ${A_GEH_FILE_SET}
             TYPE HEADERS
-            #            BASE_DIRS ${A_GEH_DESTDIR}
+            BASE_DIRS $<BUILD_INTERFACE:${_export_base_dir}>
             FILES ${_generated_export_header})
+    target_include_directories(${_target} BEFORE PUBLIC $<BUILD_INTERFACE:${_export_base_dir}>)
 
 endmacro()
 
