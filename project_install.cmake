@@ -537,7 +537,7 @@ function(project_install _Folder)
     # 4. Extra resources (clean separation)
     # ============================================================
 
-    # Licensed data (APP_LIC_DATA) is downloaded by each licensed installation (LicenseManager::refreshData), never
+    # Licensed data (APP_LIC_DATA) is downloaded by each licensed installation (LicenceManager::refreshData), never
     # shipped: a master copy kept in resources/lists (or a stray one in global_resources/lists) must not reach a
     # package, which would carry it to every country.
     set(_lic_data_excludes)

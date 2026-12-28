@@ -71,7 +71,7 @@ obfuscate_string_to_hex("${APP_DEFAULT_TRAC_USER}"   ${_TRAC_KEY} APP_TRAC_USER_
 obfuscate_string_to_hex("${APP_DEFAULT_TRAC_PASSWD}" ${_TRAC_KEY} APP_TRAC_PASSWD_OBF)
 obfuscate_string_to_hex("${APP_TRAC_API}"    ${_TRAC_KEY} APP_TRAC_API_OBF)
 
-# License credentials — XOR key comes from APP_LIC_XOR (default 0 → no obfuscation for empty fields)
+# Licence credentials — XOR key comes from APP_LIC_XOR (default 0 → no obfuscation for empty fields)
 if (DEFINED APP_LIC_XOR AND NOT APP_LIC_XOR STREQUAL "")
     math(EXPR _LIC_KEY "${APP_LIC_XOR} + 0")
 else()
@@ -91,7 +91,7 @@ else()
     set(APP_LIC_KEY_YAML "")
 endif()
 
-# Licensed data files the app downloads from the licence server (LicenseManager::refreshData), as a YAML flow list.
+# Licensed data files the app downloads from the licence server (LicenceManager::refreshData), as a YAML flow list.
 set(APP_LIC_DATA_YAML "")
 foreach (_lic_data IN LISTS APP_LIC_DATA)
     if (APP_LIC_DATA_YAML)
