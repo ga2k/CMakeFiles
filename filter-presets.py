@@ -247,7 +247,7 @@ def main(in_file, out_file):
     """Process the presets from the input file and save to the output file."""
     data = read_json(in_file)
 
-    if platform.system() == "Windows":
+    if evaluate_expression("${hostSystemName}") == "Windows":
         llvm_bin = find_llvm_bin()
         if llvm_bin:
             patch_windows_compiler_paths(data, llvm_bin)
