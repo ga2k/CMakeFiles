@@ -90,11 +90,11 @@ def find_openssl_root():
     return None
 
 
-def _openssl_lib_paths(root, link_type, build_type):
-    """Return (ssl_lib, crypto_lib) import-library paths for the given root and preset type."""
+def _openssl_lib_paths(root, build_type):
+    """Return (ssl_lib, crypto_lib) import-library paths for the given root and build type."""
     if root == "C:/msys64/ucrt64":
-        suffix = ".dll.a" if link_type == "Shared" else ".a"
-        return (f"{root}/lib/libssl{suffix}", f"{root}/lib/libcrypto{suffix}")
+        # The import libraries: linkage is always shared, and static libcrypto needs bcrypt too.
+        return (f"{root}/lib/libssl.dll.a", f"{root}/lib/libcrypto.dll.a")
     # Win32 OpenSSL installer layout uses MDd/MD sub-directories
     vc_suffix = "MDd" if build_type == "Debug" else "MD"
     return (
@@ -116,9 +116,8 @@ def patch_windows_openssl_paths(data, openssl_root):
         inherits = preset.get("inherits", [])
         if "Windows" not in inherits:
             continue
-        link_type = "Shared" if "Shared" in inherits else "Static"
         build_type = "Debug" if "Debug" in inherits else "Release"
-        ssl_lib, crypto_lib = _openssl_lib_paths(openssl_root, link_type, build_type)
+        ssl_lib, crypto_lib = _openssl_lib_paths(openssl_root, build_type)
         cv = preset.setdefault("cacheVariables", {})
         cv["SSL_EAY"] = ssl_lib
         cv["LIB_EAY"] = crypto_lib
